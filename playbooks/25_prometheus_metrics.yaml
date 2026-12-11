@@ -108,7 +108,7 @@
 
     - name: 25 Wait for instanceha metrics in prometheus-metric-storage
       ansible.builtin.shell: |
-        oc exec {{ instanceha_pod_name }} -n openstack -- python3 -c "
+        oc exec -n openstack $(oc get pods -n openstack -l service=instanceha-0 -o jsonpath='{.items[0].metadata.name}') -- python3 -c "
         import http.client, json, ssl, urllib.parse
         ctx = ssl.create_default_context()
         ctx.check_hostname = False
@@ -132,7 +132,7 @@
 
     - name: 25 Query baseline metrics from prometheus-metric-storage
       ansible.builtin.shell: |
-        oc exec {{ instanceha_pod_name }} -n openstack -- python3 -c "
+        oc exec -n openstack $(oc get pods -n openstack -l service=instanceha-0 -o jsonpath='{.items[0].metadata.name}') -- python3 -c "
         import http.client, json, ssl, urllib.parse
         ctx = ssl.create_default_context()
         ctx.check_hostname = False
@@ -315,7 +315,7 @@
 
     - name: 25 Wait for post-evacuation metrics to propagate to prometheus-metric-storage
       ansible.builtin.shell: |
-        oc exec {{ instanceha_pod_name }} -n openstack -- python3 -c "
+        oc exec -n openstack $(oc get pods -n openstack -l service=instanceha-0 -o jsonpath='{.items[0].metadata.name}') -- python3 -c "
         import http.client, json, ssl, urllib.parse
         ctx = ssl.create_default_context()
         ctx.check_hostname = False
@@ -342,7 +342,7 @@
 
     - name: 25 Query post-evacuation metrics from prometheus-metric-storage
       ansible.builtin.shell: |
-        oc exec {{ instanceha_pod_name }} -n openstack -- python3 -c "
+        oc exec -n openstack $(oc get pods -n openstack -l service=instanceha-0 -o jsonpath='{.items[0].metadata.name}') -- python3 -c "
         import http.client, json, ssl, urllib.parse
         ctx = ssl.create_default_context()
         ctx.check_hostname = False
