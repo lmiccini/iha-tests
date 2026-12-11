@@ -53,7 +53,7 @@
 
     - name: 19 Get instanceha pod IP
       ansible.builtin.shell: |
-        oc get pod {{ instanceha_pod_name }} -n openstack -o jsonpath='{.status.podIP}'
+        oc get pods -n openstack -l service=instanceha-0 -o jsonpath='{.items[0].status.podIP}'
       register: pod_ip_result
       changed_when: false
 
@@ -63,7 +63,7 @@
 
     - name: 19 Test readiness probe endpoint /healthz
       ansible.builtin.shell: |
-        oc exec {{ instanceha_pod_name }} -n openstack -- python3 -c "
+        oc exec -n openstack $(oc get pods -n openstack -l service=instanceha-0 -o jsonpath='{.items[0].metadata.name}') -- python3 -c "
         import http.client, ssl, os
         tls = os.path.exists(os.environ.get('METRICS_TLS_CERT', ''))
         if tls:
@@ -94,7 +94,7 @@
 
     - name: 19 Test liveness probe endpoint /
       ansible.builtin.shell: |
-        oc exec {{ instanceha_pod_name }} -n openstack -- python3 -c "
+        oc exec -n openstack $(oc get pods -n openstack -l service=instanceha-0 -o jsonpath='{.items[0].metadata.name}') -- python3 -c "
         import http.client, ssl, os
         tls = os.path.exists(os.environ.get('METRICS_TLS_CERT', ''))
         if tls:
@@ -122,7 +122,7 @@
 
     - name: 19 Verify pod readiness condition
       ansible.builtin.shell: |
-        oc get pod {{ instanceha_pod_name }} -n openstack -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}'
+        oc get pods -n openstack -l service=instanceha-0 -o jsonpath='{.items[0].status.conditions[?(@.type=="Ready")].status}'
       register: readiness_status
       changed_when: false
 
@@ -134,7 +134,7 @@
 
     - name: 19 Verify container readiness
       ansible.builtin.shell: |
-        oc get pod {{ instanceha_pod_name }} -n openstack -o jsonpath='{.status.containerStatuses[0].ready}'
+        oc get pods -n openstack -l service=instanceha-0 -o jsonpath='{.items[0].status.containerStatuses[0].ready}'
       register: container_ready
       changed_when: false
 
